@@ -159,7 +159,13 @@ a { color: inherit; }
 .foot-in { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
 .foot p { margin: 10px 0 0; }
 .foot .brand { color: #fff; }
-.copy { margin-top: 32px !important; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); font-size: 14px; color: #9fbcad; }
+.dev { display: flex; align-items: center; gap: 16px; margin-top: 32px; padding: 14px 22px 14px 14px; width: fit-content; max-width: 100%; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.dev img { width: 72px; height: 72px; flex: none; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); }
+.dev div { display: flex; flex-direction: column; line-height: 1.25; }
+.dev-lab { font-size: 14px; color: #9fbcad; }
+.dev-name { font: 700 22px var(--head); color: #fff; text-decoration: none; }
+.dev-name:hover { color: var(--gold); }
+.copy { margin-top: 24px !important; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); font-size: 14px; color: #9fbcad; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
