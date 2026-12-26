@@ -33,13 +33,22 @@ Square or portrait photos (about 600×800) look best.
 ## Voice notes
 
 Each card's back has a speaker button beside the English, Bengali and Marma names.
+The Marma word is read **exactly as written**, by a Bengali voice.
 
-1. Open `record.html` (on the live site: `/Marma-Dictionary/record.html`).
-2. Record each word, or choose an existing audio file, then press Save.
-3. Put the downloaded `.wav` files in `audio/` and push.
+Every speaker button looks for sound in this order:
 
-- **Marma:** without a recording, the Bengali voice reads the Marma word (it is written in Bengali letters). A recording, once added, plays instead.
-- **English and Bengali:** use your recording if there is one. Otherwise they use the device's built-in voice. Some devices have no Bengali voice.
+1. Your own recording, `audio/<id>-<lang>.wav` (made with `record.html`)
+2. The ready-made voice file, `audio/<id>-<lang>.mp3` (Bengali voice for Marma and Bengali, English voice for English)
+3. The device's own voice, if neither file exists
+
+**After adding new words**, make their voice files (needs Python):
+
+```
+pip install edge-tts
+python tools/make_voices.py
+```
+
+Then push. Only missing files are made; add `--force` to remake all.
 
 ## Add a category
 

@@ -48,7 +48,25 @@
     toastT = setTimeout(() => toastEl.classList.remove("show"), 2800);
   };
 
-  const srcFor = (w, lang) => (w.audio && w.audio[lang]) || `audio/${w.id}-${lang}.wav`;
+  /* Your recording (.wav) first, then the ready-made voice file (.mp3).
+     Recordings are looked for when a card flips, so a tap can start the
+     right file at once (iPhones only allow sound started by the tap itself). */
+  const recorded = new Set();
+  const srcsFor = (w, lang) => {
+    const wav = `audio/${w.id}-${lang}.wav`;
+    return [w.audio && w.audio[lang], recorded.has(wav) && wav, `audio/${w.id}-${lang}.mp3`].filter(Boolean);
+  };
+  const findRecordings = (el) => {
+    if (el.dataset.chk) return;
+    el.dataset.chk = "1";
+    for (const lang of ["mm", "bn", "en"]) {
+      const a = new Audio();
+      a.preload = "metadata";
+      a.onloadedmetadata = () => recorded.add(a.dataset.src);
+      a.dataset.src = `audio/${el.dataset.id}-${lang}.wav`;
+      a.src = a.dataset.src;
+    }
+  };
   const missing = new Set();
   let cur = null, curBtn = null;
 
@@ -82,8 +100,8 @@
     speechSynthesis.speak(u);
   };
 
-  /* "শারা(ক)শী" → "শারাকশী", "গ:য়সী" → "গঃয়সী", "a / b" → "a, b" */
-  const speakable = (s) => s.replace(/[()]/g, "").replace(/:/g, "ঃ").replace(/\s*\/\s*/g, ", ");
+  /* Read exactly as written; only "a / b" (two spellings) becomes "a, b" */
+  const speakable = (s) => s.replace(/\s*\/\s*/g, ", ");
 
   const play = (btn) => {
     const wasPlaying = btn === curBtn;
@@ -92,21 +110,25 @@
     const w = byId[btn.closest(".card").dataset.id];
     const lang = btn.dataset.lang;
     const text = w[lang];
-    const src = srcFor(w, lang);
+    const srcs = srcsFor(w, lang).filter((s) => !missing.has(s));
     btn.classList.add("playing");
     curBtn = btn;
-    /* Marma is written in Bengali letters, so the Bengali voice reads it */
+    /* Last resort: the device's own voice. Marma is written in Bengali letters, so the Bengali voice reads it */
     const fallback = () => (lang === "mm" ? tts(speakable(text), "bn", btn) : tts(text, lang, btn));
-    if (missing.has(src)) return fallback();
-    const a = new Audio(src);
-    cur = a;
-    a.onended = () => done(btn);
-    a.play().catch(() => {
-      if (cur !== a) return;
-      cur = null;
-      missing.add(src);
-      fallback();
-    });
+    const next = () => {
+      const src = srcs.shift();
+      if (!src) return fallback();
+      const a = new Audio(src);
+      cur = a;
+      a.onended = () => done(btn);
+      a.play().catch(() => {
+        if (cur !== a) return;
+        cur = null;
+        missing.add(src);
+        next();
+      });
+    };
+    next();
   };
 
   /* ---------- Title page ---------- */
@@ -156,7 +178,8 @@
     const front = el.querySelector(".front"), back = el.querySelector(".back");
     front.inert = on;
     back.inert = !on;
-    if (!on && curBtn && el.contains(curBtn)) stop();
+    if (on) findRecordings(el);
+    else if (curBtn && el.contains(curBtn)) stop();
     if (focus) (on ? back.querySelector(".back-btn") : front).focus({ preventScroll: true });
   };
 

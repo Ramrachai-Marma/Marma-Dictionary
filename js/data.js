@@ -14,7 +14,8 @@
        Without it the site uses the drawing in js/art.js with the same id,
        or a plain placeholder if there is none.
 
-  Voice notes: put recordings in the audio folder named <id>-mm.wav,
+  Voice notes: run  python tools/make_voices.py  after adding words.
+  Your own recordings go in the audio folder as <id>-mm.wav,
   <id>-bn.wav and <id>-en.wav (record.html makes them for you).
   To use another file name or format, add for example
        audio: { mm: "audio/mango-marma.mp3" }

@@ -1,12 +1,6 @@
 # Voice notes
 
-Put recordings here, named `<word id>-<language>.wav`:
+- `<id>-<lang>.mp3`: ready-made voice files made by `tools/make_voices.py`. Marma words are read exactly as written, by a Bengali voice.
+- `<id>-<lang>.wav`: your own recordings from `record.html`. These play instead of the .mp3.
 
-- `mango-mm.wav`: Marma
-- `mango-bn.wav`: Bengali
-- `mango-en.wav`: English
-
-The word id is the `id` in `js/data.js`. Make the files with `record.html`, which names them for you.
-
-- **Marma:** without a recording, the Bengali voice reads the Marma spelling.
-- **English and Bengali:** without a recording, the site uses the device's built-in voice.
+`<lang>` is `mm` (Marma), `bn` (Bengali) or `en` (English). `<id>` is the word's `id` in `js/data.js`.
