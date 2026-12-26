@@ -32,7 +32,7 @@
           </div>
           <div class="row"><span class="lab">English ${spk(w, "en")}</span><span class="val">${esc(w.en)}</span></div>
           <div class="row"><span class="lab">Bengali · বাংলা ${spk(w, "bn")}</span><span class="val" lang="bn">${esc(w.bn)}</span></div>
-          <div class="row mm"><span class="lab">Marma · মারমা ${spk(w, "mm", true)}</span><span class="val" lang="rmz-Beng">${esc(w.mm)}</span></div>
+          <div class="row mm"><span class="lab">Marma · মারমা ${spk(w, "mm")}</span><span class="val" lang="rmz-Beng">${esc(w.mm)}</span></div>
         </div>
       </div>
     </article>`;
@@ -82,6 +82,9 @@
     speechSynthesis.speak(u);
   };
 
+  /* "শারা(ক)শী" → "শারাকশী", "গ:য়সী" → "গঃয়সী", "a / b" → "a, b" */
+  const speakable = (s) => s.replace(/[()]/g, "").replace(/:/g, "ঃ").replace(/\s*\/\s*/g, ", ");
+
   const play = (btn) => {
     const wasPlaying = btn === curBtn;
     stop();
@@ -92,10 +95,8 @@
     const src = srcFor(w, lang);
     btn.classList.add("playing");
     curBtn = btn;
-    const fallback = () => {
-      if (lang === "mm") { toast("Marma voice note is not added yet"); done(btn); }
-      else tts(text, lang, btn);
-    };
+    /* Marma is written in Bengali letters, so the Bengali voice reads it */
+    const fallback = () => (lang === "mm" ? tts(speakable(text), "bn", btn) : tts(text, lang, btn));
     if (missing.has(src)) return fallback();
     const a = new Audio(src);
     cur = a;
@@ -106,19 +107,6 @@
       missing.add(src);
       fallback();
     });
-  };
-
-  /* Show the Marma speaker only when a recording exists */
-  const checkMarma = (el) => {
-    if (el.dataset.chk) return;
-    el.dataset.chk = "1";
-    const btn = el.querySelector('.spk[data-lang="mm"]');
-    const src = srcFor(byId[el.dataset.id], "mm");
-    const a = new Audio();
-    a.preload = "metadata";
-    a.onloadedmetadata = () => { btn.hidden = false; };
-    a.onerror = () => missing.add(src);
-    a.src = src;
   };
 
   /* ---------- Title page ---------- */
@@ -168,8 +156,7 @@
     const front = el.querySelector(".front"), back = el.querySelector(".back");
     front.inert = on;
     back.inert = !on;
-    if (on) checkMarma(el);
-    else if (curBtn && el.contains(curBtn)) stop();
+    if (!on && curBtn && el.contains(curBtn)) stop();
     if (focus) (on ? back.querySelector(".back-btn") : front).focus({ preventScroll: true });
   };
 

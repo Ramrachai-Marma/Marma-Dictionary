@@ -38,7 +38,7 @@ Each card's back has a speaker button beside the English, Bengali and Marma name
 2. Record each word, or choose an existing audio file, then press Save.
 3. Put the downloaded `.wav` files in `audio/` and push.
 
-- **Marma:** needs a recording. Its speaker appears only once the file exists.
+- **Marma:** without a recording, the Bengali voice reads the Marma word (it is written in Bengali letters). A recording, once added, plays instead.
 - **English and Bengali:** use your recording if there is one. Otherwise they use the device's built-in voice. Some devices have no Bengali voice.
 
 ## Add a category
