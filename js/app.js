@@ -1,6 +1,7 @@
 {
   const { categories: C, words: W } = window.MARMA;
   const $ = (id) => document.getElementById(id);
+  const byId = Object.fromEntries(W.map((w) => [w.id, w]));
 
   let uid = 0;
   const art = (key) => (window.ART[key] || window.ART._blank).replaceAll("§", "_" + ++uid);
@@ -10,35 +11,123 @@
   const pic = (w) => (w.img ? `<img src="${esc(w.img)}" alt="" loading="lazy">` : art(w.art || w.id));
 
   const flipIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const spkIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+  const LANG = { en: "English", bn: "Bengali", mm: "Marma" };
+  const spk = (w, lang, hidden) =>
+    `<button class="spk" type="button" data-lang="${lang}" aria-label="Play ${LANG[lang]} voice: ${esc(w.en)}"${hidden ? " hidden" : ""}>${spkIcon}</button>`;
 
   const card = (w, extra = "") => {
     const c = catOf(w.cat);
     return `<article class="card c-${esc(w.cat)} ${extra}" data-id="${esc(w.id)}">
-      <button class="flip" type="button" aria-pressed="false" aria-label="${esc(w.en)}. Tap to show the names">
-        <span class="inner">
-          <span class="face front">
-            <span class="tag">${esc(c.en)}</span>
-            <span class="art">${pic(w)}</span>
-            <span class="hint">${flipIcon}Tap to flip</span>
-          </span>
-          <span class="face back">
+      <div class="inner">
+        <button class="face front" type="button" aria-label="${esc(w.en)}. Show the names">
+          <span class="tag">${esc(c.en)}</span>
+          <span class="art">${pic(w)}</span>
+          <span class="hint">${flipIcon}Tap to flip</span>
+        </button>
+        <div class="face back" inert>
+          <div class="bar">
             <span class="tag">${esc(c.en)}${c.bn ? " · " + esc(c.bn) : ""}</span>
-            <span class="row"><span class="lab">English</span><span class="val">${esc(w.en)}</span></span>
-            <span class="row"><span class="lab">Bengali · বাংলা</span><span class="val" lang="bn">${esc(w.bn)}</span></span>
-            <span class="row mm"><span class="lab">Marma · মারমা</span><span class="val" lang="rmz-Beng">${esc(w.mm)}</span></span>
-          </span>
-        </span>
-      </button>
+            <button class="back-btn" type="button" aria-label="Flip back to the picture">${flipIcon}</button>
+          </div>
+          <div class="row"><span class="lab">English ${spk(w, "en")}</span><span class="val">${esc(w.en)}</span></div>
+          <div class="row"><span class="lab">Bengali · বাংলা ${spk(w, "bn")}</span><span class="val" lang="bn">${esc(w.bn)}</span></div>
+          <div class="row mm"><span class="lab">Marma · মারমা ${spk(w, "mm", true)}</span><span class="val" lang="rmz-Beng">${esc(w.mm)}</span></div>
+        </div>
+      </div>
     </article>`;
   };
 
-  /* Title page: featured card and figures */
-  const feat = W.find((w) => w.id === "mango") || W[0];
+  /* ---------- Voice notes ---------- */
+  const toastEl = $("toast");
+  let toastT;
+  const toast = (msg) => {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => toastEl.classList.remove("show"), 2800);
+  };
+
+  const srcFor = (w, lang) => (w.audio && w.audio[lang]) || `audio/${w.id}-${lang}.wav`;
+  const missing = new Set();
+  let cur = null, curBtn = null;
+
+  const stop = () => {
+    if (cur) { cur.pause(); cur = null; }
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    if (curBtn) { curBtn.classList.remove("playing"); curBtn = null; }
+  };
+  const done = (btn) => { btn.classList.remove("playing"); if (curBtn === btn) curBtn = null; };
+
+  let voices = [];
+  const loadVoices = () => { voices = "speechSynthesis" in window ? speechSynthesis.getVoices() : []; };
+  loadVoices();
+  if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", loadVoices);
+  const voiceFor = (lang) => {
+    const vs = voices.filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith(lang));
+    return vs.find((v) => /-(us|gb|bd)$/i.test(v.lang.replace("_", "-"))) || vs[0];
+  };
+
+  const tts = (text, lang, btn) => {
+    if (!("speechSynthesis" in window)) { toast("This browser cannot speak words aloud"); return done(btn); }
+    if (!voices.length) loadVoices();
+    const v = voiceFor(lang);
+    if (lang === "bn" && !v) { toast("This device has no Bengali voice installed"); return done(btn); }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === "bn" ? "bn-BD" : "en-US";
+    if (v) u.voice = v;
+    u.rate = 0.85;
+    u.onend = u.onerror = () => done(btn);
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  };
+
+  const play = (btn) => {
+    const wasPlaying = btn === curBtn;
+    stop();
+    if (wasPlaying) return;
+    const w = byId[btn.closest(".card").dataset.id];
+    const lang = btn.dataset.lang;
+    const text = w[lang];
+    const src = srcFor(w, lang);
+    btn.classList.add("playing");
+    curBtn = btn;
+    const fallback = () => {
+      if (lang === "mm") { toast("Marma voice note is not added yet"); done(btn); }
+      else tts(text, lang, btn);
+    };
+    if (missing.has(src)) return fallback();
+    const a = new Audio(src);
+    cur = a;
+    a.onended = () => done(btn);
+    a.play().catch(() => {
+      if (cur !== a) return;
+      cur = null;
+      missing.add(src);
+      fallback();
+    });
+  };
+
+  /* Show the Marma speaker only when a recording exists */
+  const checkMarma = (el) => {
+    if (el.dataset.chk) return;
+    el.dataset.chk = "1";
+    const btn = el.querySelector('.spk[data-lang="mm"]');
+    const src = srcFor(byId[el.dataset.id], "mm");
+    const a = new Audio();
+    a.preload = "metadata";
+    a.onloadedmetadata = () => { btn.hidden = false; };
+    a.onerror = () => missing.add(src);
+    a.src = src;
+  };
+
+  /* ---------- Title page ---------- */
+  const feat = byId.mango || W[0];
   $("hero-card").innerHTML = card(feat, "big");
   $("n-words").textContent = W.length;
   $("n-cats").textContent = C.length;
 
-  /* Category tiles */
+  /* ---------- Category tiles ---------- */
   const state = { cat: "all", q: "" };
   const tiles = [{ id: "all", en: "All words", bn: "সব শব্দ" }, ...C];
   $("tiles").innerHTML = tiles.map((c) => {
@@ -53,7 +142,7 @@
     </button>`;
   }).join("");
 
-  /* Word grid */
+  /* ---------- Word grid ---------- */
   $("grid").innerHTML = W.map((w) => card(w)).join("");
   const cards = [...$("grid").querySelectorAll(".card")];
 
@@ -74,17 +163,23 @@
     document.querySelectorAll(".tile").forEach((t) => t.setAttribute("aria-pressed", t.dataset.cat === state.cat));
   };
 
-  const setFlip = (el, on) => {
+  const setFlip = (el, on, focus) => {
     el.classList.toggle("on", on);
-    el.querySelector(".flip").setAttribute("aria-pressed", on);
+    const front = el.querySelector(".front"), back = el.querySelector(".back");
+    front.inert = on;
+    back.inert = !on;
+    if (on) checkMarma(el);
+    else if (curBtn && el.contains(curBtn)) stop();
+    if (focus) (on ? back.querySelector(".back-btn") : front).focus({ preventScroll: true });
   };
 
   document.addEventListener("click", (e) => {
-    const b = e.target.closest(".flip");
-    if (b) {
-      const el = b.closest(".card");
-      setFlip(el, !el.classList.contains("on"));
-    }
+    const s = e.target.closest(".spk");
+    if (s) return play(s);
+    const f = e.target.closest(".front");
+    if (f) return setFlip(f.closest(".card"), true, e.detail === 0);
+    const b = e.target.closest(".back");
+    if (b) setFlip(b.closest(".card"), false, e.detail === 0);
   });
 
   $("tiles").addEventListener("click", (e) => {
@@ -113,6 +208,7 @@
     if (saved && tiles.some((t) => t.id === saved)) state.cat = saved;
   } catch (_) {}
 
+  /* ---------- Mobile menu ---------- */
   const nav = document.querySelector(".nav");
   $("menu").addEventListener("click", () => {
     const open = nav.classList.toggle("open");

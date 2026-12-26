@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marma Dictionary</title>
-<meta name="claude:search" content="A picture dictionary of the Marma language with words grouped into categories such as fruits, vegetables and trees. Tap a drawing to flip the card and see the word in English, Bengali and Marma. A deep green title page with layered hills, a searchable grid of flip cards, and notes on the Marma language. Also known as a flashcard vocabulary site or trilingual word list.">
+<meta name="claude:search" content="A picture dictionary of the Marma language with words grouped into categories such as fruits, vegetables and trees. Tap a drawing to flip the card and see the word in English, Bengali and Marma, with speaker buttons to hear each name. A deep green title page with layered hills, a searchable grid of flip cards, and notes on the Marma language. Also known as a flashcard vocabulary site or trilingual word list.">
 <meta name="description" content="Marma Dictionary — a picture dictionary in English, Bengali and Marma. Tap a picture to learn its name in three languages.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +37,7 @@
         <p class="langs">English <span>·</span> বাংলা <span>·</span> Marma</p>
         <h1>Marma Dictionary</h1>
         <p class="bn-title" lang="bn">মারমা ভাষার ছবি-অভিধান</p>
-        <p class="lead">A picture dictionary of the Marma language. Tap any picture to flip it and learn its name in English, Bengali and Marma.</p>
+        <p class="lead">A picture dictionary of the Marma language. Tap any picture to flip it, learn its name in English, Bengali and Marma, and hear how it sounds.</p>
         <div class="cta">
           <a class="btn gold" href="#words">Browse words</a>
           <a class="btn ghost" href="#how">How it works</a>
@@ -120,8 +120,8 @@
         </li>
         <li>
           <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="8" rx="4" opacity=".5"/><rect x="6" y="20" width="30" height="8" rx="4" opacity=".7"/><rect x="6" y="32" width="36" height="8" rx="4"/></svg>
-          <h3>Read all three names</h3>
-          <p>English, Bengali and Marma side by side, with the Marma name set largest.</p>
+          <h3>Read and listen</h3>
+          <p>English, Bengali and Marma side by side. Tap the speaker beside a name to hear it.</p>
         </li>
       </ol>
     </div>
@@ -170,6 +170,8 @@
   </div>
   <p class="wrap copy">© <span id="year">2026</span> Marma Dictionary</p>
 </footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/data.js"></script>
 <script src="js/art.js"></script>

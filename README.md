@@ -8,7 +8,9 @@ A picture dictionary in English, Bengali and Marma. Open `index.html` in a brows
 - `css/style.css` — all styles (light and dark theme)
 - `js/data.js` — **the word list: edit this to add words and categories**
 - `js/art.js` — drawings for each word (SVG)
-- `js/app.js` — flip cards, category filter, search
+- `js/app.js` — flip cards, category filter, search, voice playback
+- `record.html`, `js/record.js` — page for recording voice notes
+- `audio/` — voice note files
 
 ## Add a word
 
@@ -27,6 +29,17 @@ Put the image in an `images/` folder and add `img`:
 ```
 
 Square or portrait photos (about 600×800) look best.
+
+## Voice notes
+
+Each card's back has a speaker button beside the English, Bengali and Marma names.
+
+1. Open `record.html` (on the live site: `/Marma-Dictionary/record.html`).
+2. Record each word, or choose an existing audio file, then press Save.
+3. Put the downloaded `.wav` files in `audio/` and push.
+
+- **Marma:** needs a recording. Its speaker appears only once the file exists.
+- **English and Bengali:** use your recording if there is one. Otherwise they use the device's built-in voice. Some devices have no Bengali voice.
 
 ## Add a category
 
