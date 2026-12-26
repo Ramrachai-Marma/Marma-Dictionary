@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marma Dictionary</title>
+<meta name="claude:search" content="A picture dictionary of the Marma language with words grouped into categories such as fruits, vegetables and trees. Tap a drawing to flip the card and see the word in English, Bengali and Marma. A deep green title page with layered hills, a searchable grid of flip cards, and notes on the Marma language. Also known as a flashcard vocabulary site or trilingual word list.">
+<meta name="description" content="Marma Dictionary — a picture dictionary in English, Bengali and Marma. Tap a picture to learn its name in three languages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <nav class="nav">
+    <a class="brand" href="#home" aria-label="Marma Dictionary home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f5a623"/><path d="M20 8C29 13 31 24 20 32C9 24 11 13 20 8Z" fill="#0f3d2e"/><path d="M20 12V30" stroke="#f5a623" stroke-width="1.6"/></svg>
+      <span>Marma Dictionary</span>
+    </a>
+    <div class="links">
+      <a href="#words">Words</a>
+      <a href="#how">How it works</a>
+      <a href="#about">About</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="hero-in">
+      <div class="hero-text">
+        <p class="langs">English <span>·</span> বাংলা <span>·</span> Marma</p>
+        <h1>Marma Dictionary</h1>
+        <p class="bn-title" lang="bn">মারমা ভাষার ছবি-অভিধান</p>
+        <p class="lead">A picture dictionary of the Marma language. Tap any picture to flip it and learn its name in English, Bengali and Marma.</p>
+        <div class="cta">
+          <a class="btn gold" href="#words">Browse words</a>
+          <a class="btn ghost" href="#how">How it works</a>
+        </div>
+        <dl class="figs">
+          <div><dt>Words</dt><dd id="n-words">7</dd></div>
+          <div><dt>Categories</dt><dd id="n-cats">3</dd></div>
+          <div><dt>Languages</dt><dd>3</dd></div>
+        </dl>
+      </div>
+      <div class="hero-feat">
+        <div id="hero-card"></div>
+        <p class="try">Try it: tap the mango</p>
+      </div>
+    </div>
+
+    <svg class="hills" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#f5a623"/></linearGradient>
+        <linearGradient id="river" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fa6a0"/><stop offset="1" stop-color="#2f7f7a"/></linearGradient>
+      </defs>
+      <circle cx="1120" cy="120" r="64" fill="url(#sun)" opacity=".9"/>
+      <path d="M0 170C140 120 260 110 380 140S620 90 760 120S1040 80 1180 120S1380 110 1440 100V360H0Z" fill="#3e7f5f" opacity=".75"/>
+      <path d="M0 220C120 170 240 160 360 190S600 150 760 180S1020 140 1180 175S1380 160 1440 150V360H0Z" fill="#2b6a4c"/>
+      <g fill="#215a40">
+        <path d="M300 186l14-34 14 34z"/><path d="M322 190l12-28 12 28z"/><path d="M1010 168l14-36 14 36z"/><path d="M1034 172l11-26 11 26z"/>
+      </g>
+      <path d="M0 280C160 230 300 230 460 255S760 220 920 250S1220 225 1440 240V360H0Z" fill="#1a5139"/>
+      <g transform="translate(980 196)">
+        <path d="M6 54V30M58 54V30M32 54V30" stroke="#3b2a1a" stroke-width="4"/>
+        <rect x="0" y="16" width="64" height="16" fill="#8a6a3f"/>
+        <path d="M-8 18L32 -6L72 18Z" fill="#5a3f22"/>
+        <rect x="26" y="20" width="10" height="12" fill="#3b2a1a"/>
+      </g>
+      <path d="M0 360C180 320 360 300 560 318C700 330 760 300 900 300C1060 300 1200 330 1440 312V360Z" fill="url(#river)" opacity=".85"/>
+      <path d="M0 330C200 300 420 290 640 312S1060 290 1440 300V360H0Z" fill="#103b2b"/>
+    </svg>
+  </section>
+
+  <section class="band dict" id="words">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2>Explore the words</h2>
+          <p class="sub">Choose a category, then tap a picture to see its three names.</p>
+        </div>
+        <div class="tools">
+          <label class="search" for="q">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="q" type="search" placeholder="Search in English, বাংলা or Marma" autocomplete="off" aria-label="Search words">
+          </label>
+          <button class="btn line" id="flip-all" type="button">Reveal all names</button>
+        </div>
+      </div>
+
+      <div class="tiles" id="tiles" role="group" aria-label="Categories"></div>
+
+      <p class="count" id="count" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden>
+        <p>No word matches “<span id="empty-q"></span>” yet.</p>
+        <button class="btn line" id="clear" type="button">Clear search</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band how" id="how">
+    <div class="wrap">
+      <h2>Learn a word in three steps</h2>
+      <ol class="steps">
+        <li>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="16" height="16" rx="4"/><rect x="26" y="6" width="16" height="16" rx="4" opacity=".5"/><rect x="6" y="26" width="16" height="16" rx="4" opacity=".5"/><rect x="26" y="26" width="16" height="16" rx="4" opacity=".5"/></svg>
+          <h3>Pick a category</h3>
+          <p>Fruits, vegetables, trees and more. Each group keeps related words together.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="5" opacity=".5"/><path d="M16 30a8 8 0 0 1 14-6M32 30a8 8 0 0 1-14 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          <h3>Tap the picture</h3>
+          <p>The card flips over. Tap again to turn it back and test yourself.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="8" rx="4" opacity=".5"/><rect x="6" y="20" width="30" height="8" rx="4" opacity=".7"/><rect x="6" y="32" width="36" height="8" rx="4"/></svg>
+          <h3>Read all three names</h3>
+          <p>English, Bengali and Marma side by side, with the Marma name set largest.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band about" id="about">
+    <div class="wrap about-in">
+      <div>
+        <h2>About the Marma language</h2>
+        <p>Marma (মারমা) is spoken by the Marma people of the Chittagong Hill Tracts in Bangladesh, mainly in the Bandarban, Rangamati and Khagrachari districts. It belongs to the Tibeto-Burman family, is closely related to Arakanese (Rakhine), and has its own script derived from the Burmese script.</p>
+        <p>On this site, Marma words are written in Bengali letters so that anyone who reads Bengali can say them aloud. Some words have more than one common spelling; both are shown.</p>
+        <p>This is a growing collection. New words and categories are added over time.</p>
+      </div>
+      <div class="sample" aria-label="Example entry">
+        <div class="s-row"><span class="lab">English</span><span class="val">Mango</span></div>
+        <div class="s-row"><span class="lab">Bengali · বাংলা</span><span class="val" lang="bn">আম</span></div>
+        <div class="s-row mm"><span class="lab">Marma · মারমা</span><span class="val" lang="rmz-Beng">শারা(ক)শী</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <a class="brand" href="#home">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f5a623"/><path d="M20 8C29 13 31 24 20 32C9 24 11 13 20 8Z" fill="#0f3d2e"/><path d="M20 12V30" stroke="#f5a623" stroke-width="1.6"/></svg>
+        <span>Marma Dictionary</span>
+      </a>
+      <p>A picture dictionary in English, বাংলা and Marma.</p>
+    </div>
+    <div class="links">
+      <a href="#words">Words</a>
+      <a href="#how">How it works</a>
+      <a href="#about">About</a>
+    </div>
+  </div>
+  <p class="wrap copy">© <span id="year">2026</span> Marma Dictionary</p>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
