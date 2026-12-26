@@ -113,6 +113,15 @@
     if (saved && tiles.some((t) => t.id === saved)) state.cat = saved;
   } catch (_) {}
 
+  const nav = document.querySelector(".nav");
+  $("menu").addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    $("menu").setAttribute("aria-expanded", open);
+  });
+  $("nav-links").addEventListener("click", (e) => {
+    if (e.target.closest("a")) { nav.classList.remove("open"); $("menu").setAttribute("aria-expanded", false); }
+  });
+
   $("year").textContent = new Date().getFullYear();
   apply();
 }
